@@ -2,6 +2,8 @@
 
 A prediction market prototype inspired by Polymarket for a small closed community. The administrator is the sole oracle. Payments are settled offline and recorded in a private internal ledger.
 
+![Jader-Market demo market with a sample price chart and a practice trade form](docs/screenshot.png)
+
 **Status:** accounts, credits, market administration, and participant trading prototype. Administrator-created accounts, sign-in, administrator MFA, persistent private balances/history, audited credit adjustments, private market drafts, immutable publication, and pause/resume/close controls are implemented. Persistent trading APIs support complete sets, reservations, order matching, and cancellation. Authenticated market pages provide reviewed mint/burn, buy/sell limit orders, partial-fill feedback, holdings, open-order cancellation and recent fills. The private portfolio shows cross-market holdings, all open orders with cancellation, paginated fills and credit/share history, and payout receipts. Active market and portfolio tabs poll authoritative snapshots with visible freshness, reconnect checks and bounded retry delays. Direct oracle resolution and collateral-funded payouts are implemented. A trusted-host reconciliation command checks internal accounting and independently verified external payment records.
 
 ## Accounts and credits
