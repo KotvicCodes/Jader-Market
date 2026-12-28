@@ -82,6 +82,7 @@ try {
   await assert.rejects(cli(['restore','--archive',broken,'--key',keyFile,'--output',join(directory,'broken')]));
   stage='matching authentication key verification';
   const plaintext=join(directory,'test.payload'); const decoded=await unseal(archive,plaintext,key);
+  assert.match(decoded.metadata.postgres,/^\d+\.\d+/,'The backup must record the source PostgreSQL version');
   const mismatch=join(directory,'mismatch.jmb');
   await seal(createReadStream(plaintext,{start:decoded.offset}),mismatch,key,{...decoded.metadata,authSecret:randomBytes(32).toString('hex')});
   await rm(plaintext);

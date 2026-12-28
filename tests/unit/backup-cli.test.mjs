@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { readKey, unseal } from '../../scripts/backup/archive.mjs';
 import { command } from '../../scripts/backup/process.mjs';
 
 const imageId = `sha256:${'c'.repeat(64)}`;
@@ -16,7 +17,7 @@ async function fixture(test) {
   try {
     const bin = join(directory, 'bin'), archives = join(directory, 'archives');
     await mkdir(bin); await mkdir(archives, { mode: 0o700 });
-    const state = { imageId, failDump: false, services: ['app', 'worker', 'monitor'].map(service => ({
+    const state = { imageId, failDump: false, databaseEnv: ['PG_VERSION=17.6'], services: ['app', 'worker', 'monitor'].map(service => ({
       Image: imageId, Config: { Labels: { 'com.docker.compose.project': 'synthetic', 'com.docker.compose.service': service },
         Env: [`AUTH_SECRET=${authSecret}`, `DATABASE_URL=${database}`] },
     })) };
@@ -29,7 +30,7 @@ const args = process.argv.slice(2);
 appendFileSync(process.env.BACKUP_TEST_CALLS, JSON.stringify(args)+'\\n');
 if (args[0] === 'compose') console.log(args.at(-1) === 'db' ? 'a'.repeat(64) : 'b'.repeat(64));
 else if (args[0] === 'image') console.log(JSON.stringify([{Id:state.imageId}]));
-else if (args[0] === 'inspect') console.log(JSON.stringify(args[1] === 'a'.repeat(64) ? [{Config:{Labels:{'com.docker.compose.project':'synthetic','com.docker.compose.service':'db'}}}] : state.services));
+else if (args[0] === 'inspect') console.log(JSON.stringify(args[1] === 'a'.repeat(64) ? [{Config:{Labels:{'com.docker.compose.project':'synthetic','com.docker.compose.service':'db'},Env:state.databaseEnv}}] : state.services));
 else if (args[0] === 'exec') { process.stdout.write('PGDMP synthetic dump'); process.exitCode = state.failDump ? 1 : 0; }
 else process.exitCode = 1;
 `, { mode: 0o700 });
@@ -46,7 +47,7 @@ else process.exitCode = 1;
         env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, BACKUP_TEST_STATE: stateFile, BACKUP_TEST_CALLS: calls },
       });
     };
-    await test({ state, run, archives, calls, directory, envFile });
+    await test({ state, run, archives, calls, directory, envFile, key });
   } finally { await rm(directory, { recursive: true, force: true }); }
 }
 
@@ -55,6 +56,13 @@ it('publishes and replicates a backup bound to the deployed release', () => fixt
   const marker = JSON.parse(await readFile(join(archives, 'last-success.json'), 'utf8'));
   expect(await readFile(join(archives, marker.archive))).toEqual(await readFile(join(directory, 'replicated')));
   expect(await readdir(archives)).toEqual(expect.arrayContaining([marker.archive, 'last-success.json']));
+}));
+
+it('records the PostgreSQL version of the source container', () => fixture(async ({ run, archives, directory, key }) => {
+  await run();
+  const { archive } = JSON.parse(await readFile(join(archives, 'last-success.json'), 'utf8'));
+  const { metadata } = await unseal(join(archives, archive), join(directory, 'payload'), await readKey(key));
+  expect(metadata.postgres).toBe('17.6');
 }));
 
 for (const fault of ['key', 'image', 'worker', 'project', 'missing-app', 'database']) {
