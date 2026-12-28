@@ -108,7 +108,7 @@ export async function startAcceptance() {
   try {
     await execute('docker',['create','--name',container,'--label','jader.synthetic=acceptance',
       '-e','POSTGRES_USER=jader','-e',`POSTGRES_PASSWORD=${dbPassword}`,'-e','POSTGRES_DB=jader_acceptance_test',
-      '-p','127.0.0.1::5432','postgres:17.6-alpine'],environment);
+      '-p','127.0.0.1::5432','postgres:17.12-alpine'],environment);
     created = true; ensureActive(); await execute('docker',['start',container],environment);
     const binding = (await execute('docker',['port',container,'5432/tcp'],environment)).trim();
     if (!/^127\.0\.0\.1:\d+$/.test(binding)) throw new Error('private_port_required');
