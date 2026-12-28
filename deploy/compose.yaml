@@ -72,7 +72,7 @@ services:
       timeout: 20s
       retries: 2
   proxy:
-    image: nginx:1.28-alpine
+    image: nginx:1.30-alpine
     restart: unless-stopped
     depends_on:
       app: {condition: service_healthy}
