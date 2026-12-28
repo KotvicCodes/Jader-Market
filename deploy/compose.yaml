@@ -18,7 +18,7 @@ x-runtime: &runtime
   networks: [backend]
 services:
   db:
-    image: postgres:17.6-alpine
+    image: postgres:17.12-alpine
     restart: unless-stopped
     command: ["postgres", "-c", "log_statement=none", "-c", "log_min_error_statement=panic", "-c", "log_min_messages=panic", "-c", "log_connections=off", "-c", "log_disconnections=off"]
     environment:
@@ -72,7 +72,7 @@ services:
       timeout: 20s
       retries: 2
   proxy:
-    image: nginx:1.28-alpine
+    image: nginx:1.30-alpine
     restart: unless-stopped
     depends_on:
       app: {condition: service_healthy}

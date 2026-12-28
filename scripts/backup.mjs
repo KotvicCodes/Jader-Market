@@ -49,6 +49,8 @@ async function backup(o) {
   if (!/^[a-f0-9]{12,64}$/.test(id)) throw new Error('database_not_running');
   const [container] = JSON.parse(await docker(['inspect', id], { capture: true }));
   if (container.Config.Labels['com.docker.compose.project'] !== o.project || container.Config.Labels['com.docker.compose.service'] !== 'db') throw new Error('database_identity');
+  // The running container can still be on an older image than this checkout pins.
+  const postgres = container.Config.Env?.find(value => value.startsWith('PG_VERSION='))?.slice('PG_VERSION='.length) ?? null;
   const [image] = JSON.parse(await docker(['image', 'inspect', config.JADER_IMAGE], { capture: true }));
   if (!/^sha256:[a-f0-9]{64}$/.test(image.Id)) throw new Error('release_image_required');
   // A valid env file can still be stale. Bind its key and image to the deployed
@@ -70,7 +72,7 @@ async function backup(o) {
   let source;
   try {
     source = dump(['exec', id, 'pg_dump', '-U', 'jader_owner', '-d', 'jader_market', '-Fc', '--no-owner', '--no-acl', '--lock-wait-timeout=30s'], hostEnv, { signal: cancellation.signal });
-    const sealing = seal(source.stream, partial, key, { format: 1, startedAt: new Date().toISOString(), image: config.JADER_IMAGE, imageId: image.Id, authSecret: config.AUTH_SECRET, postgres: '17.6', database: 'jader_market' });
+    const sealing = seal(source.stream, partial, key, { format: 1, startedAt: new Date().toISOString(), image: config.JADER_IMAGE, imageId: image.Id, authSecret: config.AUTH_SECRET, postgres, database: 'jader_market' });
     try { await Promise.all([sealing, source.done]); }
     catch (error) {
       source.stream.destroy(); await source.cancel();
@@ -129,7 +131,7 @@ async function restore(o) {
     creationAttempted = true;
     await docker(['create', '--name', name, '--network', 'none', '--label', 'jader.recovery=isolated', '--env-file', environment,
       '--mount', `type=bind,src=${resolve('deploy/init-db.sh')},dst=/docker-entrypoint-initdb.d/10-roles.sh,readonly`,
-      'postgres:17.6-alpine', 'postgres', '-c', 'log_statement=none', '-c', 'log_min_error_statement=panic', '-c', 'log_min_messages=panic']);
+      'postgres:17.12-alpine', 'postgres', '-c', 'log_statement=none', '-c', 'log_min_error_statement=panic', '-c', 'log_min_messages=panic']);
     await docker(['start', name]);
     let ready = false;
     for (let i=0; i<60; i++) {

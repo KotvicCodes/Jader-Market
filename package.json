@@ -1,10 +1,10 @@
 {
   "name": "jader-market",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.23.5 <23",
+    "node": ">=22.24.0 <23",
     "npm": ">=11.21.3 <12"
   },
   "scripts": {

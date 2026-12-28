@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17.6-alpine
+        image: postgres:17.12-alpine
         env:
           POSTGRES_USER: jader
           POSTGRES_PASSWORD: synthetic-ci-only

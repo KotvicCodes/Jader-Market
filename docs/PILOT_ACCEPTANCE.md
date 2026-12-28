@@ -6,7 +6,7 @@ The user-approved initial profile is 20 participants, 10 concurrent active users
 
 ## Run the checks
 
-Use the pinned Node/npm versions, Docker with PostgreSQL 17.6 available, and sufficient free disk space. Install dependencies and build the production artifact first:
+Use the pinned Node/npm versions, Docker with PostgreSQL 17.12 available, and sufficient free disk space. Install dependencies and build the production artifact first:
 
 ```sh
 npm ci
