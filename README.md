@@ -35,7 +35,7 @@ So every payout is covered from the start, and nobody can sell shares they do no
 
 - **The database checks the accounting.** Each credit movement is a pair of ledger entries, and [PostgreSQL triggers](drizzle/0001_powerful_warpath.sql) reject a pair that does not add up to zero or a balance that does not match its history.
 - **No floating point.** One credit is 10,000 whole ticks.
-- **A lost response never spends twice.** The browser saves each operation before it sends it. Retrying returns the original result. See [`src/db/trading.ts`](src/db/trading.ts).
+- **A retried trade never spends twice.** The browser saves each trade before it sends it, so retrying after a lost response returns the original result ([browser](src/components/pending-trading.ts), [database](src/db/trading.ts)). Credit adjustments and withdrawal requests are not saved this way, so check the history before you send one again.
 - **Orders match by price, then by time.** Partial fills, expiry and cancellation are covered in the [trading rules](docs/TRADING_BACKEND.md).
 - **It was measured.** In a local run with 20 accounts, 10 of them active at once, 95% of reads took under 30 ms and 95% of writes under 120 ms, without an unexpected error ([data](docs/acceptance/item8-local-load.json), [method](docs/PILOT_ACCEPTANCE.md)).
 

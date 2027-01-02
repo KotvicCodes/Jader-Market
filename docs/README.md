@@ -8,7 +8,7 @@ Administrator-created accounts, sign-in, administrator MFA, persistent private b
 
 ## Accounts and credits
 
-For an existing local checkout, stop the app and run:
+If you already created the administrator while following the [README](../README.md#run-the-whole-thing), skip to step 1 below. `admin:create` works only once. Otherwise stop the app and run:
 
 ```sh
 npm run db:migrate
